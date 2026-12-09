@@ -1,0 +1,9 @@
+lancedb>=0.25
+pyarrow
+pandas
+fastembed
+psutil
+watchdog
+httpx
+pyyaml
+pytest

@@ -1,0 +1,65 @@
+# lancedb-vault-rag
+
+Local hybrid retrieval over a Markdown / Obsidian vault: **LanceDB vectors + native full-text search, fused and reranked**, with a benchmark harness whose gates decide whether a change ships. CPU-only (fastembed / ONNX), no hosted services.
+
+This is the retrieval core extracted from a larger private personal-knowledge app. The UI and model-serving layers stay private; everything needed to ingest a vault, search it, and benchmark it is here.
+
+## What's in it
+
+| Piece | File |
+|---|---|
+| Heading-aware chunking, frontmatter/tags metadata, Obsidian deep links | `scripts/obsidian_chunker.py`, `scripts/obsidian_metadata.py` |
+| Ingester: one LanceDB write per note, replace-by-file hard delete, SHA-256 content dedup, SQLite ingestion ledger | `scripts/obsidian_rag_ingester.py`, `scripts/obsidian_ledger.py` |
+| Bulk ingest with a cross-process lock (PID + start-time check, safe on Windows) | `scripts/obsidian_bulk_ingest.py` |
+| Compaction + FTS index maintenance (second optimize pass so the FTS index doesn't block fragment merges) | `scripts/compact_obsidian_lancedb.py` |
+| Retrieval: dense + FTS candidates → reciprocal rank fusion → duplicate-text collapse → cross-encoder rerank on 512-char passages | `src/obsidian_lance_retrieval.py` |
+| Routing rule that keeps chat transcripts in their own table so they don't crowd curated notes | `scripts/rag_routing.py` |
+| Benchmark with falsifiable gates (latency, keyword hits, transcript share, fragment count) and nDCG@3 against graded labels | `scripts/rag_bench.py`, `tests/test_rag_bench_gates.py` |
+
+## Results
+
+Measured on the author's private vault (personal notes, raw inbox captures and chat transcripts), same machine, before and after the tuning pass. Each step was a separate commit gated by `rag_bench.py`.
+
+| Gate | Baseline | After |
+|---|---|---|
+| Vector search, median | 950 ms | 54 ms |
+| End-to-end query (embed + hybrid + rerank), median | 4,054 ms | 1,026 ms |
+| Queries with keyword (FTS) hits | 0 / 8 (no index) | 8 / 8 |
+| Fragments per table | 4,581 / 2,240 | 1 / 1 / 1 |
+| Transcript share of top-3 results | 0.50 | 0.0 |
+
+Rerank passage-length sweep (nDCG@3): 512 chars **0.89** at 958 ms vs. full-length passages 0.61 at 4,617 ms. Caveat: 8 queries with agent-assigned graded labels drawn from the same candidate pools, so treat it as directional, not a published benchmark.
+
+What moved the numbers: a write path that created one fragment per chunk (fixed to one write per note, plus compaction), no FTS index (added and maintained after every ingest), heavy cross-file duplication (5,155 curated rows held 540 unique texts; content-hash dedup), transcripts mixed into curated tables (split by a single routing rule), and full-length rerank passages (truncated to 512 chars).
+
+## Quick start
+
+```bash
+python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+export OBSIDIAN_VAULT_PATH=~/my-vault               # or put notes in knowledge/notes/
+export OBSIDIAN_WATCH_DIRS=knowledge/notes/          # folders (relative to repo root) to ingest
+python scripts/obsidian_bulk_ingest.py --dry-run     # list what would be ingested
+python scripts/obsidian_bulk_ingest.py               # embed + write to data/lancedb
+python scripts/compact_obsidian_lancedb.py           # compact + build FTS index
+
+python -c "from src.obsidian_lance_retrieval import retrieve_obsidian_context as r; print(r('how do I deploy', k=3))"
+
+# Benchmark your own vault: put one query per line in a file
+RAG_BENCH_QUERIES=queries.txt python scripts/rag_bench.py --out bench.json
+```
+
+Settings are environment variables; see `scripts/config.py`.
+
+## Tests
+
+```bash
+pytest -q
+```
+
+Unit tests run against temporary LanceDB tables. The live benchmark gates (`tests/test_rag_bench_gates.py`) skip unless `data/lancedb` exists; run them after ingesting your own vault.
+
+## License
+
+MIT
