@@ -18,7 +18,7 @@ This is the retrieval core extracted from a larger private personal-knowledge ap
 
 ## Results
 
-Measured on the author's private vault (personal notes, raw inbox captures and chat transcripts), same machine, before and after the tuning pass. Each step was a separate commit gated by `rag_bench.py`.
+Measured on the author's private vault (personal notes, raw inbox captures and chat transcripts), same machine, before and after the tuning pass. In the original private repo each step was a separate commit gated by `rag_bench.py`.
 
 | Gate | Baseline | After |
 |---|---|---|
@@ -38,11 +38,11 @@ What moved the numbers: a write path that created one fragment per chunk (fixed 
 python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-export OBSIDIAN_VAULT_PATH=~/my-vault               # or put notes in knowledge/notes/
-export OBSIDIAN_WATCH_DIRS=knowledge/notes/          # folders (relative to repo root) to ingest
+# Put your notes in knowledge/notes/ (copy them, or symlink/junction your vault there)
+mkdir -p knowledge && ln -s ~/my-vault knowledge/notes
 python scripts/obsidian_bulk_ingest.py --dry-run     # list what would be ingested
-python scripts/obsidian_bulk_ingest.py               # embed + write to data/lancedb
-python scripts/compact_obsidian_lancedb.py           # compact + build FTS index
+python scripts/obsidian_bulk_ingest.py               # embed + write to data/lancedb (first run downloads ~300 MB of models)
+python scripts/compact_obsidian_lancedb.py           # compact + refresh FTS index
 
 python -c "from src.obsidian_lance_retrieval import retrieve_obsidian_context as r; print(r('how do I deploy', k=3))"
 
@@ -50,7 +50,7 @@ python -c "from src.obsidian_lance_retrieval import retrieve_obsidian_context as
 RAG_BENCH_QUERIES=queries.txt python scripts/rag_bench.py --out bench.json
 ```
 
-Settings are environment variables; see `scripts/config.py`.
+`--paths sub/folder` limits ingest to vault-relative folders. Other settings are environment variables; see `scripts/config.py` (`OBSIDIAN_VAULT_PATH` / `OBSIDIAN_VAULT_NAME` only set the vault used for `obsidian://` deep links).
 
 ## Tests
 
