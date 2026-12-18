@@ -2,6 +2,8 @@
 
 Local hybrid retrieval over a Markdown / Obsidian vault: **LanceDB vectors + native full-text search, fused and reranked**, with a benchmark harness whose gates decide whether a change ships. CPU-only (fastembed / ONNX), no hosted services.
 
+![lancedb-vault-rag architecture: vault, ingest, LanceDB tables, compaction, retrieval, benchmark gates](docs/diagrams/architecture.svg)
+
 This is the retrieval core extracted from a larger private personal-knowledge app. The UI and model-serving layers stay private; everything needed to ingest a vault, search it, and benchmark it is here.
 
 ## What's in it
@@ -15,6 +17,12 @@ This is the retrieval core extracted from a larger private personal-knowledge ap
 | Retrieval: dense + FTS candidates → reciprocal rank fusion → duplicate-text collapse → cross-encoder rerank on 512-char passages | `src/obsidian_lance_retrieval.py` |
 | Routing rule that keeps chat transcripts in their own table so they don't crowd curated notes | `scripts/rag_routing.py` |
 | Benchmark with falsifiable gates (latency, keyword hits, transcript share, fragment count) and nDCG@3 against graded labels | `scripts/rag_bench.py`, `tests/test_rag_bench_gates.py` |
+
+## How it works
+
+![One query: dense and full-text candidates, reciprocal rank fusion, duplicate collapse, cross-encoder rerank, top-k with deep links](docs/diagrams/retrieval.svg)
+
+Ingest writes each note once, so a table stays a handful of fragments that compaction can merge, and keeps chat transcripts in their own table under one routing rule. A query pulls candidates from the vector index and the full-text index, fuses them by rank, collapses rows with identical text, and lets a cross-encoder order the survivors on 512-character passages.
 
 ## Results
 
@@ -60,6 +68,10 @@ pytest -q
 
 Unit tests run against temporary LanceDB tables. The live benchmark gates (`tests/test_rag_bench_gates.py`) skip unless `data/lancedb` exists; run them after ingesting your own vault.
 
+## Security
+
+Report vulnerabilities privately, see [`SECURITY.md`](SECURITY.md).
+
 ## License
 
-MIT
+[MIT](LICENSE)

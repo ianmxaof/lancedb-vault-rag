@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" width="960" height="350" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <title>lancedb-vault-rag: one query</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .box{fill:#1e293b;stroke:#334155;stroke-width:1.5}
+      .hot{fill:#0f2a3a;stroke:#22d3ee;stroke-width:1.5}
+      .store{fill:#1f2937;stroke:#a78bfa;stroke-width:1.5}
+      .ext{fill:#0c2a44;stroke:#38bdf8;stroke-width:1.5}
+      .gate{fill:#2a1f0f;stroke:#f59e0b;stroke-width:1.5}
+      .h{fill:#e2e8f0;font-size:15px;font-weight:600}
+      .s{fill:#94a3b8;font-size:12px}
+      .lane{fill:#64748b;font-size:11px;letter-spacing:.08em}
+      .edge{stroke:#64748b;stroke-width:1.6;fill:none;marker-end:url(#arrow)}
+      .dash{stroke-dasharray:5 4}
+      .elabel{fill:#94a3b8;font-size:11px}
+    </style>
+  </defs>
+  <rect width="960" height="350" fill="#0f172a"/>
+  <text x="32" y="40" fill="#f1f5f9" font-size="20" font-weight="700">lancedb-vault-rag: one query</text>
+  <text x="32" y="62" class="s">Two candidate lists, fused by rank, duplicates collapsed, then a cross-encoder picks the final order.</text>
+  <path d="M120,188 L160,134" class="edge"/>
+  <path d="M120,188 L160,242" class="edge"/>
+  <path d="M320,134 L360,188" class="edge"/>
+  <path d="M320,242 L360,188" class="edge"/>
+  <path d="M490,188 L530,188" class="edge"/>
+  <path d="M680,188 L720,188" class="edge"/>
+  <path d="M830,226 L830,262" class="edge"/>
+  <rect x="20" y="150" width="100" height="76" rx="10" class="hot"/>
+  <text x="36" y="178" class="h">query</text>
+  <text x="36" y="198" class="s">text</text>
+  <rect x="160" y="96" width="160" height="76" rx="10" class="ext"/>
+  <text x="176" y="124" class="h">dense</text>
+  <text x="176" y="144" class="s">vector top-N</text>
+  <text x="176" y="160" class="s">fastembed</text>
+  <rect x="160" y="204" width="160" height="76" rx="10" class="ext"/>
+  <text x="176" y="232" class="h">full-text</text>
+  <text x="176" y="252" class="s">LanceDB FTS index</text>
+  <rect x="360" y="150" width="130" height="76" rx="10" class="box"/>
+  <text x="376" y="178" class="h">RRF fusion</text>
+  <text x="376" y="198" class="s">rank-based merge</text>
+  <rect x="530" y="150" width="150" height="76" rx="10" class="box"/>
+  <text x="546" y="178" class="h">collapse dupes</text>
+  <text x="546" y="198" class="s">same text, keep one</text>
+  <rect x="720" y="150" width="220" height="76" rx="10" class="gate"/>
+  <text x="736" y="178" class="h">cross-encoder rerank</text>
+  <text x="736" y="198" class="s">passages cut to 512 chars</text>
+  <rect x="720" y="262" width="220" height="64" rx="10" class="store"/>
+  <text x="736" y="290" class="h">top-k</text>
+  <text x="736" y="310" class="s">with obsidian:// deep links</text>
+</svg>

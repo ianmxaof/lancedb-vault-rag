@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <title>lancedb-vault-rag: how the pieces fit</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .box{fill:#1e293b;stroke:#334155;stroke-width:1.5}
+      .hot{fill:#0f2a3a;stroke:#22d3ee;stroke-width:1.5}
+      .store{fill:#1f2937;stroke:#a78bfa;stroke-width:1.5}
+      .ext{fill:#0c2a44;stroke:#38bdf8;stroke-width:1.5}
+      .gate{fill:#2a1f0f;stroke:#f59e0b;stroke-width:1.5}
+      .h{fill:#e2e8f0;font-size:15px;font-weight:600}
+      .s{fill:#94a3b8;font-size:12px}
+      .lane{fill:#64748b;font-size:11px;letter-spacing:.08em}
+      .edge{stroke:#64748b;stroke-width:1.6;fill:none;marker-end:url(#arrow)}
+      .dash{stroke-dasharray:5 4}
+      .elabel{fill:#94a3b8;font-size:11px}
+    </style>
+  </defs>
+  <rect width="960" height="400" fill="#0f172a"/>
+  <text x="32" y="40" fill="#f1f5f9" font-size="20" font-weight="700">lancedb-vault-rag: how the pieces fit</text>
+  <text x="32" y="62" class="s">CPU-only: fastembed (nomic-embed-text v1.5) embeddings and a jina cross-encoder; no hosted services.</text>
+  <text x="32" y="100" class="lane">VAULT</text>
+  <text x="302" y="100" class="lane">INGEST</text>
+  <text x="662" y="100" class="lane">STORE</text>
+  <text x="32" y="252" class="lane">PROOF</text>
+  <text x="302" y="252" class="lane">QUERY</text>
+  <path d="M232,158 L302,166" class="edge"/>
+  <path d="M592,166 L662,166" class="edge"/>
+  <path d="M850,284 L850,222" class="edge"/>
+  <path d="M592,310 L720,310 L720,222" class="edge"/>
+  <path d="M232,310 L302,310" class="edge"/>
+  <rect x="32" y="110" width="200" height="96" rx="10" class="box"/>
+  <text x="48" y="138" class="h">Markdown vault</text>
+  <text x="48" y="158" class="s">knowledge/notes/</text>
+  <text x="48" y="174" class="s">frontmatter, tags, headings</text>
+  <rect x="302" y="110" width="290" height="112" rx="10" class="hot"/>
+  <text x="318" y="138" class="h">Ingest (scripts/)</text>
+  <text x="318" y="158" class="s">heading-aware chunks + metadata</text>
+  <text x="318" y="174" class="s">one write per note, SHA-256 dedup</text>
+  <text x="318" y="190" class="s">SQLite ledger, cross-process lock</text>
+  <rect x="662" y="110" width="266" height="112" rx="10" class="store"/>
+  <text x="678" y="138" class="h">LanceDB (data/lancedb)</text>
+  <text x="678" y="158" class="s">obsidian_curated, obsidian_raw</text>
+  <text x="678" y="174" class="s">obsidian_transcripts (own table)</text>
+  <text x="678" y="190" class="s">vectors + full-text index</text>
+  <rect x="772" y="284" width="156" height="92" rx="10" class="box"/>
+  <text x="788" y="312" class="h">Compaction</text>
+  <text x="788" y="332" class="s">merge fragments,</text>
+  <text x="788" y="348" class="s">refresh FTS</text>
+  <rect x="302" y="262" width="290" height="96" rx="10" class="hot"/>
+  <text x="318" y="290" class="h">Retrieval (src/)</text>
+  <text x="318" y="310" class="s">dense + FTS → RRF → dedup</text>
+  <text x="318" y="326" class="s">→ cross-encoder rerank (512 chars)</text>
+  <rect x="32" y="262" width="200" height="96" rx="10" class="gate"/>
+  <text x="48" y="290" class="h">rag_bench.py</text>
+  <text x="48" y="310" class="s">latency, FTS hits, transcript</text>
+  <text x="48" y="326" class="s">share, fragments, nDCG@3</text>
+  <text x="246" y="152" class="elabel">chunk</text>
+  <text x="606" y="152" class="elabel">write</text>
+  <text x="858" y="258" class="elabel">optimize</text>
+  <text x="606" y="302" class="elabel">search</text>
+  <text x="248" y="302" class="elabel">gates</text>
+</svg>
